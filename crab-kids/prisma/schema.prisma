@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  BOYS
+  GIRLS
+}
+
+enum Fastening {
+  VELCRO
+  LACE
+  BUCKLE
+}
+
+
+
+model Shoe {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  price       Int       // price in KES
+  gender      Gender
+  color       String
+  fastening   Fastening
+  material    String?
+  images      String[]
+  isActive    Boolean   @default(true)
+  variants    Variant[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Stock is tracked per size, not per shoe
+model Variant {
+  id      String  @id @default(cuid())
+  shoeId  String
+  shoe    Shoe    @relation(fields: [shoeId], references: [id], onDelete: Cascade)
+  size    Int     // EU size
+  inStock Boolean @default(true)
+
+  @@unique([shoeId, size])
+  @@index([shoeId])
+}
